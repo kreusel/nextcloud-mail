@@ -20,6 +20,19 @@
 					{{ t('mail', 'Set as default mail app') }}
 				</NcButton>
 
+				<NcFormGroup :label="t('mail', 'Default start view')" :description="t('mail', 'The view to show when opening Mail from another app or a new tab')">
+					<NcSelect
+						:model-value="startView"
+						:options="startViewOptions"
+						:disabled="loadingStartView"
+						:searchable="false"
+						:clearable="false"
+						:reduce="option => option.id"
+						label="label"
+						:aria-label-combobox="t('mail', 'Default start view')"
+						@input="setStartView" />
+				</NcFormGroup>
+
 				<NcFormGroup :label="t('mail', 'Account settings')">
 					<NcFormBox>
 						<NcFormBoxButton
@@ -303,6 +316,7 @@ import {
 	NcNoteCard,
 	NcRadioGroup,
 	NcRadioGroupButton,
+	NcSelect,
 } from '@nextcloud/vue'
 import mitt from 'mitt'
 import { mapState, mapStores } from 'pinia'
@@ -321,6 +335,7 @@ import List from './textBlocks/List.vue'
 import TextEditor from './TextEditor.vue'
 import TrustedSenders from './TrustedSenders.vue'
 import Logger from '../logger.js'
+import { PRIORITY_INBOX_ID, UNIFIED_INBOX_ID } from '../store/constants.js'
 import useMainStore from '../store/mainStore.js'
 
 export default {
@@ -355,6 +370,7 @@ export default {
 		NcHotkeyList,
 		NcHotkey,
 		IconArrow,
+		NcSelect,
 	},
 
 	provide() {
@@ -387,6 +403,7 @@ export default {
 			loadingContextChat: false,
 			loadingFollowUpReminders: false,
 			loadingSortFavorites: false,
+			loadingStartView: false,
 			displaySmimeCertificateModal: false,
 			sortOrder: 'newest',
 			showSettings: false,
@@ -432,6 +449,24 @@ export default {
 
 		delegatedAccounts() {
 			return this.getAccounts.filter((account) => account && account.emailAddress && account.isDelegated)
+		},
+
+		startView() {
+			return this.mainStore.getPreference('start-mailbox-id', PRIORITY_INBOX_ID)
+		},
+
+		startViewOptions() {
+			const options = [
+				{ id: PRIORITY_INBOX_ID, label: t('mail', 'Priority inbox') },
+				{ id: UNIFIED_INBOX_ID, label: t('mail', 'All inboxes') },
+			]
+			for (const account of [...this.accountsWithEmail, ...this.delegatedAccounts]) {
+				const inbox = this.mainStore.getInbox(account.id)
+				if (inbox) {
+					options.push({ id: inbox.databaseId, label: account.emailAddress })
+				}
+			}
+			return options
 		},
 
 		sortFavorites: {
@@ -575,6 +610,22 @@ export default {
 
 		checkMailvelope() {
 			this.mailvelopeIsAvailable = !!window.mailvelope
+		},
+
+		async setStartView(value) {
+			this.loadingStartView = true
+
+			try {
+				await this.mainStore.savePreference({
+					key: 'start-mailbox-id',
+					value,
+				})
+			} catch (error) {
+				Logger.error('Could not save preferences', { error })
+				showError(t('mail', 'Could not update preference'))
+			} finally {
+				this.loadingStartView = false
+			}
 		},
 
 		async setLayout(layoutMode) {

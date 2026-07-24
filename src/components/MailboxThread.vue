@@ -226,8 +226,6 @@ import {
 } from '../util/priorityInbox.js'
 import { detect, toHtml, toPlain } from '../util/text.js'
 
-const START_MAILBOX_DEBOUNCE = 5 * 1000
-
 export default {
 	name: 'MailboxThread',
 	directives: {
@@ -282,7 +280,6 @@ export default {
 			priorityOtherQuery,
 			favoriteQuery: 'is:starred',
 			favoriteInitialPageSize: 5,
-			startMailboxTimer: undefined,
 			hasContent: false,
 		}
 	},
@@ -453,8 +450,6 @@ export default {
 		},
 
 		mailbox() {
-			clearTimeout(this.startMailboxTimer)
-			setTimeout(this.saveStartMailbox, START_MAILBOX_DEBOUNCE)
 			this.fetchEnvelopes()
 		},
 	},
@@ -467,14 +462,9 @@ export default {
 		if (this.sortFavorites) {
 			this.searchQuery = 'not:starred'
 		}
-		setTimeout(this.saveStartMailbox, START_MAILBOX_DEBOUNCE)
 		if (this.isThreadShown) {
 			await this.fetchEnvelopes()
 		}
-	},
-
-	beforeDestroy() {
-		clearTimeout(this.startMailboxTimer)
 	},
 
 	methods: {
@@ -554,26 +544,6 @@ export default {
 						bodyHtml: toHtml(body).value,
 						bodyPlain: toPlain(body).value,
 					},
-				})
-			}
-		},
-
-		async saveStartMailbox() {
-			const currentStartMailboxId = this.mainStore.getPreference('start-mailbox-id')
-			if (currentStartMailboxId === this.mailbox.databaseId) {
-				return
-			}
-			logger.debug(`Saving folder ${this.mailbox.databaseId} as start folder`)
-
-			try {
-				await this.mainStore.savePreference({
-					key: 'start-mailbox-id',
-					value: this.mailbox.databaseId,
-				})
-			} catch (error) {
-				// Catch and log. This is not critical.
-				logger.warn('Could not update start folder id', {
-					error,
 				})
 			}
 		},
