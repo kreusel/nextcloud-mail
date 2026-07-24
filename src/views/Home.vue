@@ -100,6 +100,13 @@ export default {
 			// The start ID is set but the mailbox doesn't exist anymore
 			startMailboxId = null
 		}
+		if (!startMailboxId) {
+			// Nothing to return to (e.g. on first use) -> use the configured fallback view
+			const defaultStartView = this.mainStore.getPreference('default-start-view')
+			if (defaultStartView && this.mainStore.getMailbox(defaultStartView)) {
+				startMailboxId = defaultStartView
+			}
+		}
 
 		if (this.$route.name === 'home' && accounts.length > 1 && startMailboxId) {
 			logger.debug('Loading start folder', { id: startMailboxId })

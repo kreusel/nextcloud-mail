@@ -454,7 +454,7 @@ export default {
 
 		mailbox() {
 			clearTimeout(this.startMailboxTimer)
-			setTimeout(this.saveStartMailbox, START_MAILBOX_DEBOUNCE)
+			this.startMailboxTimer = setTimeout(this.saveStartMailbox, START_MAILBOX_DEBOUNCE)
 			this.fetchEnvelopes()
 		},
 	},
@@ -467,7 +467,7 @@ export default {
 		if (this.sortFavorites) {
 			this.searchQuery = 'not:starred'
 		}
-		setTimeout(this.saveStartMailbox, START_MAILBOX_DEBOUNCE)
+		this.startMailboxTimer = setTimeout(this.saveStartMailbox, START_MAILBOX_DEBOUNCE)
 		if (this.isThreadShown) {
 			await this.fetchEnvelopes()
 		}
