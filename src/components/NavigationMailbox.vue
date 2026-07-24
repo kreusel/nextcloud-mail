@@ -483,7 +483,7 @@ export default {
 		},
 
 		subCounter() {
-			return this.subMailboxes.reduce((carry, mb) => carry + mb.unread, 0)
+			return this.subMailboxes.reduce((carry, mb) => carry + mb.unread + this.getNestedUnreadCount(mb.databaseId), 0)
 		},
 
 		hasRenameAcl() {
@@ -541,6 +541,17 @@ export default {
 		 */
 		genId(mailbox) {
 			return 'folder-' + mailbox.databaseId
+		},
+
+		/**
+		 * Recursively sum the unread counts of all descendants (children, grandchildren, ...) of a mailbox
+		 *
+		 * @param {string|number} mailboxId the mailbox to sum descendant unread counts for
+		 * @return {number}
+		 */
+		getNestedUnreadCount(mailboxId) {
+			return this.mainStore.getSubMailboxes(mailboxId)
+				.reduce((carry, mb) => carry + mb.unread + this.getNestedUnreadCount(mb.databaseId), 0)
 		},
 
 		/**
