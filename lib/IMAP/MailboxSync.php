@@ -233,6 +233,7 @@ class MailboxSync {
 		$mailbox->setMyAcls($folder->getMyAcls());
 		$mailbox->setShared($this->isMailboxShared($namespaces, $mailbox));
 		$mailbox->setNameHash(md5($folder->getMailbox()));
+		$mailbox->setSyncInBackground($account->getMailAccount()->getSyncSubfolders() === true);
 		return $this->mailboxMapper->insert($mailbox);
 	}
 

@@ -41,6 +41,12 @@
 			</p>
 			<AccountDefaultsSettings :account="account" />
 		</AppSettingsSection>
+		<AppSettingsSection id="sync-settings" :name="t('mail', 'Folder sync')">
+			<p class="settings-hint">
+				{{ t('mail', 'By default, only the main folder of an account is synced in the background. Subfolders need to be enabled individually, or you can change the default for newly discovered folders below.') }}
+			</p>
+			<SyncSettings :account="account" />
+		</AppSettingsSection>
 		<AppSettingsSection id="trash-retention" :name=" t('mail', 'Automatic trash deletion')">
 			<p class="settings-hint">
 				{{ t('mail', 'Days after which messages in Trash will automatically be deleted:') }}
@@ -153,6 +159,7 @@ import Settings from './quickActions/Settings.vue'
 import SearchSettings from './SearchSettings.vue'
 import SieveAccountForm from './SieveAccountForm.vue'
 import SieveFilterForm from './SieveFilterForm.vue'
+import SyncSettings from './SyncSettings.vue'
 import TrashRetentionSettings from './TrashRetentionSettings.vue'
 import logger from '../logger.js'
 import useMainStore from '../store/mainStore.js'
@@ -174,6 +181,7 @@ export default {
 		CertificateSettings,
 		TrashRetentionSettings,
 		SearchSettings,
+		SyncSettings,
 		MailFilters,
 		NcButton,
 		Settings,

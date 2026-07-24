@@ -200,6 +200,7 @@ class AccountsController extends Controller {
 	 * @param int|null $snoozeMailboxId
 	 * @param bool|null $signatureAboveQuote
 	 * @param bool|null $classificationEnabled
+	 * @param bool|null $syncSubfolders
 	 *
 	 * @return JSONResponse
 	 *
@@ -221,6 +222,7 @@ class AccountsController extends Controller {
 		?bool $searchBody = null,
 		?bool $classificationEnabled = null,
 		?bool $imipCreate = null,
+		?bool $syncSubfolders = null,
 	): JSONResponse {
 		$effectiveUserId = $this->delegationService->resolveAccountUserId($id, $this->userId);
 		$account = $this->accountService->find($effectiveUserId, $id);
@@ -275,6 +277,9 @@ class AccountsController extends Controller {
 		}
 		if ($imipCreate !== null) {
 			$dbAccount->setImipCreate($imipCreate);
+		}
+		if ($syncSubfolders !== null) {
+			$dbAccount->setSyncSubfolders($syncSubfolders);
 		}
 		$result = new JSONResponse(
 			new Account($this->accountService->save($dbAccount))
