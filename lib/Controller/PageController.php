@@ -236,6 +236,7 @@ class PageController extends Controller {
 			'collect-data' => $this->preferences->getPreference($this->userId, 'collect-data', 'true'),
 			'search-priority-body' => $this->preferences->getPreference($this->userId, 'search-priority-body', 'false'),
 			'start-mailbox-id' => $this->preferences->getPreference($this->userId, 'start-mailbox-id'),
+			'default-start-view' => $this->preferences->getPreference($this->userId, 'default-start-view'),
 			'follow-up-reminders' => $this->preferences->getPreference($this->userId, 'follow-up-reminders', 'true'),
 			'sort-favorites' => $this->preferences->getPreference($this->userId, 'sort-favorites', 'false'),
 			'index-context-chat' => $this->contextChatSettingsService->isIndexingEnabled($this->userId) ? 'true' : 'false',

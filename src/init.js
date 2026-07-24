@@ -60,7 +60,13 @@ export default function initAfterAppCreation() {
 	const startMailboxId = preferences['start-mailbox-id']
 	mainStore.savePreferenceMutation({
 		key: 'start-mailbox-id',
-		value: startMailboxId ? parseInt(startMailboxId, 10) : null,
+		// Real mailboxes have a numeric database id, but the virtual priority/unified/follow-up
+		// mailboxes use a fixed string id, so only parse it as a number when it looks like one.
+		value: startMailboxId && /^\d+$/.test(startMailboxId) ? parseInt(startMailboxId, 10) : (startMailboxId || null),
+	})
+	mainStore.savePreferenceMutation({
+		key: 'default-start-view',
+		value: preferences['default-start-view'],
 	})
 	mainStore.savePreferenceMutation({
 		key: 'index-context-chat',

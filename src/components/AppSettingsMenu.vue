@@ -20,7 +20,7 @@
 					{{ t('mail', 'Set as default mail app') }}
 				</NcButton>
 
-				<NcFormGroup :label="t('mail', 'Default start view')" :description="t('mail', 'The view to show when opening Mail from another app or a new tab')">
+				<NcFormGroup :label="t('mail', 'Default start view')" :description="t('mail', 'The view to show when opening Mail from another app or a new tab, if there is no folder to return to')">
 					<NcSelect
 						:model-value="startView"
 						:options="startViewOptions"
@@ -452,7 +452,7 @@ export default {
 		},
 
 		startView() {
-			return this.mainStore.getPreference('start-mailbox-id', PRIORITY_INBOX_ID)
+			return this.mainStore.getPreference('default-start-view', PRIORITY_INBOX_ID)
 		},
 
 		startViewOptions() {
@@ -617,7 +617,7 @@ export default {
 
 			try {
 				await this.mainStore.savePreference({
-					key: 'start-mailbox-id',
+					key: 'default-start-view',
 					value,
 				})
 			} catch (error) {

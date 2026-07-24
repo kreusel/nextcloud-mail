@@ -188,7 +188,7 @@ class PageControllerTest extends TestCase {
 		$account1 = $this->createMock(Account::class);
 		$account2 = $this->createMock(Account::class);
 		$mailbox = $this->createStub(Mailbox::class);
-		$this->preferences->expects($this->exactly(14))
+		$this->preferences->expects($this->exactly(15))
 			->method('getPreference')
 			->willReturnMap([
 				[$this->userId, 'account-settings', '[]', json_encode([])],
@@ -198,6 +198,7 @@ class PageControllerTest extends TestCase {
 				[$this->userId, 'collect-data', 'true', 'true'],
 				[$this->userId, 'search-priority-body', 'false', 'false'],
 				[$this->userId, 'start-mailbox-id', null, '123'],
+				[$this->userId, 'default-start-view', null, 'priority'],
 				[$this->userId, 'layout-mode', 'vertical-split', 'vertical-split'],
 				[$this->userId, 'layout-message-view', 'threaded', 'threaded'],
 				[$this->userId, 'follow-up-reminders', 'true', 'true'],
@@ -367,6 +368,7 @@ class PageControllerTest extends TestCase {
 					'app-version' => '1.2.3',
 					'collect-data' => 'true',
 					'start-mailbox-id' => '123',
+					'default-start-view' => 'priority',
 					'search-priority-body' => 'false',
 					'layout-mode' => 'vertical-split',
 					'layout-message-view' => 'threaded',
