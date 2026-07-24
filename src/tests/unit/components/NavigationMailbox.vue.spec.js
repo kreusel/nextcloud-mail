@@ -16,7 +16,6 @@ localVue.use(PiniaVuePlugin)
 localVue.mixin(Nextcloud)
 
 describe('NavigationMailbox', () => {
-	const subMailboxes = []
 	let store
 
 	beforeEach(() => {
@@ -26,11 +25,21 @@ describe('NavigationMailbox', () => {
 		store.getSubMailboxes = vi.fn().mockReturnValue([])
 	})
 
+	/**
+	 * Configure store.getSubMailboxes to walk a tree keyed by databaseId.
+	 *
+	 * @param {object} tree map of mailbox databaseId to its direct child mailboxes
+	 */
+	function mockMailboxTree(tree) {
+		store.getSubMailboxes = vi.fn((id) => tree[id] ?? [])
+	}
+
 	it('shows no counter', () => {
 		const view = shallowMount(NavigationMailbox, {
 			propsData: {
 				account: {},
 				mailbox: {
+					databaseId: 'root',
 					unread: 0,
 				},
 			},
@@ -42,13 +51,14 @@ describe('NavigationMailbox', () => {
 	})
 
 	it('shows a counter', () => {
-		subMailboxes.push({
-			unread: 0,
+		mockMailboxTree({
+			root: [{ databaseId: 'a', unread: 0 }],
 		})
 		const view = shallowMount(NavigationMailbox, {
 			propsData: {
 				account: {},
 				mailbox: {
+					databaseId: 'root',
 					unread: 3,
 				},
 			},
@@ -60,20 +70,18 @@ describe('NavigationMailbox', () => {
 	})
 
 	it('shows a counter for its children', () => {
-		subMailboxes.push({
-			unread: 5,
+		mockMailboxTree({
+			root: [
+				{ databaseId: 'a', unread: 5 },
+				{ databaseId: 'b', unread: 2 },
+				{ databaseId: 'c', unread: 0 },
+			],
 		})
-		subMailboxes.push({
-			unread: 2,
-		})
-		subMailboxes.push({
-			unread: 0,
-		})
-		store.getSubMailboxes = vi.fn().mockReturnValue(subMailboxes)
 		const view = shallowMount(NavigationMailbox, {
 			propsData: {
 				account: {},
 				mailbox: {
+					databaseId: 'root',
 					unread: 0,
 				},
 			},
@@ -82,6 +90,38 @@ describe('NavigationMailbox', () => {
 
 		expect(view.vm.showUnreadCounter).toBe(true)
 		expect(view.vm.subCounter).toBe(7)
+	})
+
+	it('shows a counter including unread messages of nested subfolders', () => {
+		mockMailboxTree({
+			root: [
+				{ databaseId: 'a', unread: 5 },
+				{ databaseId: 'b', unread: 0 },
+			],
+			a: [
+				{ databaseId: 'a1', unread: 0 },
+			],
+			a1: [
+				{ databaseId: 'a1a', unread: 3 },
+			],
+			b: [
+				{ databaseId: 'b1', unread: 2 },
+			],
+		})
+		const view = shallowMount(NavigationMailbox, {
+			propsData: {
+				account: {},
+				mailbox: {
+					databaseId: 'root',
+					unread: 0,
+				},
+			},
+			localVue,
+		})
+
+		// 5 (a) + 0 (a1) + 3 (a1a) + 0 (b) + 2 (b1) = 10
+		expect(view.vm.showUnreadCounter).toBe(true)
+		expect(view.vm.subCounter).toBe(10)
 	})
 
 	it('allows rename with no ACLs set', () => {

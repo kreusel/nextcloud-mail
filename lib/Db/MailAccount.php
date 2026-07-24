@@ -107,6 +107,8 @@ use OCP\AppFramework\Db\Entity;
  * @method void setClassificationEnabled(bool $classificationEnabled)
  * @method bool getImipCreate()
  * @method void setImipCreate(bool $value)
+ * @method bool|null getSyncSubfolders()
+ * @method void setSyncSubfolders(bool $syncSubfolders)
  * @method string getProtocol()
  * @method void setProtocol(string $protocol)
  * @method string|null getPath()
@@ -200,6 +202,8 @@ class MailAccount extends Entity {
 
 	protected bool $imipCreate = false;
 
+	protected bool $syncSubfolders = false;
+
 	protected string $protocol = 'imap';
 
 	protected ?string $path = null;
@@ -270,6 +274,9 @@ class MailAccount extends Entity {
 		if (isset($params['imipCreate'])) {
 			$this->setImipCreate($params['imipCreate']);
 		}
+		if (isset($params['syncSubfolders'])) {
+			$this->setSyncSubfolders($params['syncSubfolders']);
+		}
 		if (isset($params['protocol'])) {
 			$this->setProtocol($params['protocol']);
 		}
@@ -302,6 +309,7 @@ class MailAccount extends Entity {
 		$this->addType('debug', 'boolean');
 		$this->addType('classificationEnabled', 'boolean');
 		$this->addType('imipCreate', 'boolean');
+		$this->addType('syncSubfolders', 'boolean');
 		$this->addType('protocol', 'string');
 		$this->addType('path', 'string');
 	}
@@ -355,6 +363,7 @@ class MailAccount extends Entity {
 			'debug' => $this->getDebug(),
 			'classificationEnabled' => $this->getClassificationEnabled(),
 			'imipCreate' => $this->getImipCreate(),
+			'syncSubfolders' => ($this->getSyncSubfolders() === true),
 			'protocol' => $this->getProtocol(),
 			'path' => $this->getPath(),
 		];
