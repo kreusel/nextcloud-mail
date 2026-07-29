@@ -35,6 +35,7 @@ use function array_combine;
 use function array_keys;
 use function array_map;
 use function array_merge;
+use function array_slice;
 use function array_udiff;
 use function get_class;
 use function ltrim;
@@ -42,6 +43,7 @@ use function mb_convert_encoding;
 use function mb_strcut;
 use function OCA\Mail\array_flat_map;
 use function strlen;
+use function usort;
 
 /**
  * @template-extends QBMapper<Message>
@@ -994,10 +996,25 @@ class MessageMapper extends QBMapper {
 		}
 
 		if ($uids !== null) {
-			return array_flat_map(function (array $chunk) use ($qb, $select) {
+			$messages = array_flat_map(function (array $chunk) use ($qb, $select) {
 				$qb->setParameter('uids', $chunk, IQueryBuilder::PARAM_INT_ARRAY);
-				return array_map(static fn (Message $message) => $message->getId(), $this->findEntities($select));
+				return $this->findEntities($select);
 			}, array_chunk($uids, 1000));
+
+			// The IMAP body search results were split into chunks above because IN()
+			// clauses can't grow unbounded, so each chunk was sorted and limited
+			// independently. Re-sort and re-limit the merged results here to restore
+			// a single, globally correct order (otherwise e.g. the newest matching
+			// messages could be dropped if they ended up in a later chunk).
+			usort($messages, static fn (Message $a, Message $b) => $sortOrder === 'ASC'
+				? $a->getSentAt() <=> $b->getSentAt()
+				: $b->getSentAt() <=> $a->getSentAt());
+
+			if ($limit !== null) {
+				$messages = array_slice($messages, 0, $limit);
+			}
+
+			return array_map(static fn (Message $message) => $message->getId(), $messages);
 		}
 
 		$result = array_map(static fn (Message $message) => $message->getId(), $this->findEntities($select));
@@ -1133,10 +1150,20 @@ class MessageMapper extends QBMapper {
 		}
 
 		if ($uids !== null) {
-			return array_flat_map(function (array $chunk) use ($select) {
+			$messages = array_flat_map(function (array $chunk) use ($select) {
 				$select->setParameter('uids', $chunk, IQueryBuilder::PARAM_INT_ARRAY);
-				return array_map(static fn (Message $message) => $message->getId(), $this->findEntities($select));
+				return $this->findEntities($select);
 			}, array_chunk($uids, 1000));
+
+			// See findIdsByQuery(): re-sort and re-limit the merged chunks to
+			// restore a single, globally correct order.
+			usort($messages, static fn (Message $a, Message $b) => $b->getSentAt() <=> $a->getSentAt());
+
+			if ($limit !== null) {
+				$messages = array_slice($messages, 0, $limit);
+			}
+
+			return array_map(static fn (Message $message) => $message->getId(), $messages);
 		}
 
 		return array_map(static fn (Message $message) => $message->getId(), $this->findEntities($select));

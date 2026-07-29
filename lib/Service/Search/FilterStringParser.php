@@ -27,7 +27,25 @@ class FilterStringParser {
 
 	private function parseFilterToken(SearchQuery $query, string $token): bool {
 		if (!str_contains($token, ':')) {
-			return false;
+			if ($token === '') {
+				return false;
+			}
+
+			// A bare word has no field prefix, e.g. when it comes from
+			// Nextcloud's global "Unified search" bar rather than the mail
+			// app's own search box (which always adds prefixes itself, see
+			// SearchMessages.vue). Without this, the token would be silently
+			// dropped and the query would end up empty, matching every
+			// message instead of actually searching for the term.
+			// Note: from/to are intentionally not included here. Unlike
+			// per-mailbox search, MessageMapper::findIdsGloballyByQuery()
+			// matches "from"/"to" against the exact recipient address and
+			// always requires all of them, so adding them here would make a
+			// global bare-word search match (almost) nothing instead.
+			$query->addSubject($token);
+			$query->addBody($token);
+			$query->setMatch('anyof');
+			return true;
 		}
 
 		[$type, $encodedParam] = explode(':', $token);
