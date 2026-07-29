@@ -16,7 +16,10 @@ use OCA\Mail\Db\Mailbox;
 use OCA\Mail\Exception\ServiceException;
 use OCA\Mail\IMAP\IMAPClientFactory;
 use OCA\Mail\Service\Search\SearchQuery;
+use function array_map;
 use function array_reduce;
+use function array_shift;
+use function count;
 
 class Provider {
 	public function __construct(
@@ -54,8 +57,27 @@ class Provider {
 	 * @return Horde_Imap_Client_Search_Query
 	 */
 	private function convertMailQueryToHordeQuery(SearchQuery $searchQuery): Horde_Imap_Client_Search_Query {
+		$bodies = $searchQuery->getBodies();
+
+		if ($searchQuery->getMatch() === 'anyof' && count($bodies) > 1) {
+			// Match any of the body tokens instead of requiring all of them,
+			// consistent with how "anyof" is applied to from/to/subject in
+			// MessageMapper::findIdsByQuery(). Without this, a plain-text
+			// search with several words (e.g. from the quick search box) would
+			// only find messages containing every single word in the body.
+			$first = array_shift($bodies);
+			$query = new Horde_Imap_Client_Search_Query();
+			$query->text($first, true);
+			$query->orSearch(array_map(static function (string $textToken) {
+				$subQuery = new Horde_Imap_Client_Search_Query();
+				$subQuery->text($textToken, true);
+				return $subQuery;
+			}, $bodies));
+			return $query;
+		}
+
 		return array_reduce(
-			$searchQuery->getBodies(),
+			$bodies,
 			static function (Horde_Imap_Client_Search_Query $query, string $textToken) {
 				$query->text($textToken, true);
 				return $query;
