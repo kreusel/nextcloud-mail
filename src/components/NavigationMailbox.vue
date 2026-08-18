@@ -364,7 +364,7 @@ export default {
 			subfolderLabel: true,
 			subfolderInput: false,
 			subfolderSaving: false,
-			showSubMailboxes: false,
+			showSubMailboxes: useMainStore().getPreference('expand-subfolders', 'false') === 'true',
 			wasExpandedBeforeDrag: false,
 			menuOpen: false,
 			renameLabel: true,
