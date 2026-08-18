@@ -295,4 +295,38 @@ describe('NavigationMailbox', () => {
 
 		expect(view.vm.hasDeleteAcl).toBe(true)
 	})
+
+	it('collapses subfolders by default when the preference is off', () => {
+		store.getPreference = vi.fn((key, def) => def)
+
+		const view = shallowMount(NavigationMailbox, {
+			propsData: {
+				account: {},
+				mailbox: {
+					databaseId: 'root',
+					unread: 0,
+				},
+			},
+			localVue,
+		})
+
+		expect(view.vm.showSubMailboxes).toBe(false)
+	})
+
+	it('expands subfolders by default when the preference is on', () => {
+		store.getPreference = vi.fn((key) => key === 'expand-subfolders' ? 'true' : undefined)
+
+		const view = shallowMount(NavigationMailbox, {
+			propsData: {
+				account: {},
+				mailbox: {
+					databaseId: 'root',
+					unread: 0,
+				},
+			},
+			localVue,
+		})
+
+		expect(view.vm.showSubMailboxes).toBe(true)
+	})
 })

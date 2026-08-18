@@ -95,6 +95,14 @@
 						:label="t('mail', 'Use compact mode')" />
 				</NcFormBox>
 
+				<NcFormBox>
+					<NcFormBoxSwitch
+						v-model="expandSubfolders"
+						:disabled="loadingExpandSubfolders"
+						:label="t('mail', 'Expand subfolders by default')"
+						:description="t('mail', 'When on, folders with subfolders are shown expanded when you open Mail')" />
+				</NcFormBox>
+
 				<NcRadioGroup :model-value="sortOrder" :label="t('mail', 'Sorting')" @update:modelValue="onSortByDate">
 					<NcRadioGroupButton :label="t('mail', 'Newest first')" value="newest" />
 					<NcRadioGroupButton :label="t('mail', 'Oldest first')" value="oldest" />
@@ -387,6 +395,7 @@ export default {
 			loadingContextChat: false,
 			loadingFollowUpReminders: false,
 			loadingSortFavorites: false,
+			loadingExpandSubfolders: false,
 			displaySmimeCertificateModal: false,
 			sortOrder: 'newest',
 			showSettings: false,
@@ -441,6 +450,16 @@ export default {
 
 			set(value) {
 				this.onToggleSortFavorites(value)
+			},
+		},
+
+		expandSubfolders: {
+			get() {
+				return this.mainStore.getPreference('expand-subfolders', 'false') === 'true'
+			},
+
+			set(value) {
+				this.onToggleExpandSubfolders(value)
 			},
 		},
 
@@ -652,6 +671,22 @@ export default {
 				Logger.error('could not save preferences', { error })
 			} finally {
 				this.loadingPrioritySettings = false
+			}
+		},
+
+		async onToggleExpandSubfolders(enabled) {
+			this.loadingExpandSubfolders = true
+
+			try {
+				await this.mainStore.savePreference({
+					key: 'expand-subfolders',
+					value: enabled ? 'true' : 'false',
+				})
+			} catch (error) {
+				Logger.error('could not save preferences', { error })
+				showError(t('mail', 'Could not update preference'))
+			} finally {
+				this.loadingExpandSubfolders = false
 			}
 		},
 

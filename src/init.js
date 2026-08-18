@@ -98,6 +98,10 @@ export default function initAfterAppCreation() {
 		key: 'compact-mode',
 		value: preferences['compact-mode'],
 	})
+	mainStore.savePreferenceMutation({
+		key: 'expand-subfolders',
+		value: preferences['expand-subfolders'],
+	})
 
 	mainStore.setQuickActions(loadState('mail', 'quick-actions', []))
 

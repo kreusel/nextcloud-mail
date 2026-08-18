@@ -240,6 +240,7 @@ class PageController extends Controller {
 			'sort-favorites' => $this->preferences->getPreference($this->userId, 'sort-favorites', 'false'),
 			'index-context-chat' => $this->contextChatSettingsService->isIndexingEnabled($this->userId) ? 'true' : 'false',
 			'compact-mode' => $this->preferences->getPreference($this->userId, 'compact-mode', 'false'),
+			'expand-subfolders' => $this->preferences->getPreference($this->userId, 'expand-subfolders', 'false'),
 		]);
 		$this->initialStateService->provideInitialState(
 			'prefill_displayName',
